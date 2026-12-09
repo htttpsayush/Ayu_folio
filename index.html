@@ -40,18 +40,16 @@
 
 
     <!-- ========================================================
-         2. HERO SECTION — Big title on the desktop
+         2. HERO SECTION — Hanging 3D ID Card + Big title
          ======================================================== -->
-    <main id="hero-trigger" class="mt-[38vh] text-center w-full select-none">
-        <div class="py-2">
-            <p id="sub-text" class="text-lg tracking-[0.3em] font-medium mb-2">
-                Hey, I'm Ayush! welcome to my
-            </p>
+    <div id="lanyard-container" class="lanyard-stage" aria-hidden="true"></div>
+
+    <main id="hero-trigger" class="mt-[34vh] text-center w-full select-none relative z-30 pointer-events-none">
+        <div class="flex justify-center items-center w-full">
+            <div id="tech-subtext-container" class="tech-subtext-wrap pointer-events-auto"></div>
         </div>
-        <div class="flex justify-center items-center py-2">
-            <h1 id="hero-title" class="mochi-font text-6xl md:text-[8rem] leading-none">
-                portfolio.
-            </h1>
+        <div class="flex justify-center items-center w-full">
+            <div id="tech-text-container" class="tech-text-wrap pointer-events-auto"></div>
         </div>
     </main>
 
@@ -319,6 +317,8 @@
 
     <!-- JavaScript -->
     <script src="script.js"></script>
+    <script type="module" src="lanyard.js"></script>
+    <script type="module" src="tech-text.js"></script>
 
 </body>
 </html>

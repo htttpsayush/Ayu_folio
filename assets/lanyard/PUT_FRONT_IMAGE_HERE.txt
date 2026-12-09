@@ -1,0 +1,2 @@
+Place your ID card front image here as:
+card-front.png
