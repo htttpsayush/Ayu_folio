@@ -19,6 +19,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom Styles -->
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="folder.css">
+    <link rel="stylesheet" href="counter.css">
+    <link rel="stylesheet" href="hold-button.css">
 </head>
 <body class="flex flex-col items-center">
 
@@ -68,32 +71,7 @@
 
 
     <!-- ========================================================
-         4. WINDOW: Projects Explorer
-         ======================================================== -->
-    <div id="win-projects" class="window">
-        <div class="window-header handle">
-            <div class="dot bg-red-500" onclick="closeWin('win-projects')"></div>
-            <div class="flex-1 text-center text-xs font-bold text-gray-400">Projects Explorer</div>
-        </div>
-        <div class="folder-grid">
-            <div class="folder-item" onclick="openWin('win-p1')">
-                <img src="download__1_-removebg-preview.png" class="w-16" alt="Folder">
-                <span class="text-xs font-bold text-center">AI Push-Up Counter</span>
-            </div>
-            <div class="folder-item" onclick="openWin('win-p2')">
-                <img src="download__1_-removebg-preview.png" class="w-16" alt="Folder">
-                <span class="text-xs font-bold text-center">KeyForge Manager</span>
-            </div>
-            <div class="folder-item" onclick="openWin('win-p3')">
-                <img src="download__1_-removebg-preview.png" class="w-16" alt="Folder">
-                <span class="text-xs font-bold text-center">Adidas Clone</span>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- ========================================================
-         5. WINDOW: Project 1 — AI Push-Up Counter
+         4. WINDOW: Project 1 — AI Push-Up Counter
          ======================================================== -->
     <div id="win-p1" class="window !h-auto !min-h-[380px]">
         <div class="window-header handle">
@@ -239,9 +217,7 @@
             <div class="dot bg-red-500" onclick="closeWin('win-resume')"></div>
             <span class="ml-4 text-xs font-bold text-white">Ayush_Resume.pdf</span>
             <div class="flex-1"></div>
-            <a href="Ayush_Resume.pdf" download="Ayush_Resume.pdf" class="download-btn mr-4">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
-            </a>
+            <div id="resume-hold-download" class="mr-3 flex items-center"></div>
         </div>
         <iframe src="Ayush_Resume.pdf#toolbar=0" class="w-full h-full border-none bg-white"></iframe>
     </div>
@@ -258,9 +234,9 @@
                 <img src="download-removebg-preview.png" class="dock-icon" alt="About">
             </div>
 
-            <div class="dock-item" onclick="openWin('win-projects')">
+            <div class="dock-item" id="projects-dock-item">
                 <span class="dock-label">Projects</span>
-                <img src="download__1_-removebg-preview.png" class="dock-icon" alt="Projects">
+                <div id="projects-dock-folder" class="dock-icon projects-dock-icon"></div>
             </div>
 
             <div class="dock-item">
@@ -291,6 +267,9 @@
     <script type="module" src="lanyard.js"></script>
     <script type="module" src="tech-text.js"></script>
     <script type="module" src="about-paper.js"></script>
+    <script type="module" src="folder.js"></script>
+    <script type="module" src="counter.js"></script>
+    <script type="module" src="hold-button.js"></script>
 
 </body>
 </html>

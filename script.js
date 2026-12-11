@@ -1,16 +1,13 @@
 /* ============================================================
-   script.js — Ayush OS Portfolio
+   script.js — Ayush OS Portfolio Core Logic
 
    INDEX:
-   1.  Initialization
-   2.  Hero Text — Split to Characters
-   3.  Magnetic Mouse Effect
-   4.  Window Management (openWin / closeWin / smartClose)
-   5.  Dock Magnification
-   6.  Live Clock
-   7.  Theme Toggle (Dark/Light + Wallpaper + Icon)
-   8.  Draggable Windows
-   9.  Email Fix (Cloudflare bypass)
+   1. Initialization (Icons, GSAP, Window Stack State)
+   2. Window Management (openWin / closeWin / smartClose)
+   3. Smooth Dock Magnification (rAF + Lerp)
+   4. Theme Toggle (Dark / Light Wallpaper & Mode)
+   5. Draggable Windows & About Me Outside-Click Close
+   6. Email Link Setup
    ============================================================ */
 
 
@@ -20,180 +17,178 @@
 lucide.createIcons();
 gsap.registerPlugin(Draggable);
 
-let topZ = 100;       // z-index counter for window stacking
-let windowOrder = []; // Stack of open window IDs for smartClose()
-const isMobile = () => window.innerWidth <= 768; // Mobile check helper
+let topZ = 1300;      // Keeps opened windows above dock (z-1000) & open folder (z-1200)
+let windowOrder = []; // LIFO stack of open window IDs for "Clear Desktop"
+const isMobile = () => window.innerWidth <= 768;
 
 
 /* ============================================================
-   2. HERO TEXT — SPLIT TO CHARACTERS
-   Breaks text into <span class="char"> so GSAP can animate each letter
-   ============================================================ */
-function splitToChars(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.innerHTML = el.textContent
-        .trim()
-        .split("")
-        .map(c => c === " " ? "&nbsp;" : `<span class="char">${c}</span>`)
-        .join("");
-}
-splitToChars('sub-text');
-splitToChars('hero-title');
-
-
-/* ============================================================
-   3. MAGNETIC MOUSE EFFECT
-   Letters repel away from cursor — desktop only for performance
-   force = 0 at 200px away, force = 1 when cursor is ON the char
-   ============================================================ */
-const allChars = document.querySelectorAll('.char');
-document.addEventListener('mousemove', (e) => {
-    if (isMobile()) return; // Skip on mobile
-    allChars.forEach((char) => {
-        const rect    = char.getBoundingClientRect();
-        const centerX = rect.left + rect.width  / 2;
-        const centerY = rect.top  + rect.height / 2;
-        const dist    = Math.sqrt(Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2));
-        if (dist < 200) {
-            const force = (200 - dist) / 200;
-            gsap.to(char, {
-                x: -(e.clientX - centerX) * force * 0.2,
-                y: -(e.clientY - centerY) * force * 0.2,
-                z: force * 60,
-                scale: 1 + force * 0.2,
-                duration: 0.5
-            });
-        } else {
-            gsap.to(char, { x: 0, y: 0, z: 0, scale: 1, duration: 0.6 });
-        }
-    });
-});
-
-
-/* ============================================================
-   4. WINDOW MANAGEMENT
+   2. WINDOW MANAGEMENT
    ============================================================ */
 
-// Open a window — center on desktop, CSS handles mobile position
+// Opens a window by ID, centers it on desktop, and brings it to front
 function openWin(id) {
     const win = document.getElementById(id);
     if (!win) return;
+
     if (win.style.display !== 'block') windowOrder.push(id);
     win.style.display = 'block';
     win.style.zIndex  = ++topZ;
+
     if (!isMobile()) {
         gsap.set(win, {
             left: (window.innerWidth  - win.offsetWidth)  / 2,
             top:  (window.innerHeight - win.offsetHeight) / 2
         });
     }
+
     gsap.to(win, {
         opacity: 1,
         scale: 1,
         duration: 0.35,
-        ease: "back.out(1.2)",
+        ease: 'back.out(1.2)',
         onComplete: () => window.dispatchEvent(new CustomEvent(`${id}-open`))
     });
+
+    // Notify listeners (e.g. about-paper.js) immediately when window opens
     window.dispatchEvent(new CustomEvent(`${id}-open`));
 }
 
-// Close a window with fade + shrink animation
+// Closes a window with a smooth shrink + fade animation
 function closeWin(id) {
+    const win = document.getElementById(id);
+    if (!win) return;
+
     windowOrder = windowOrder.filter(item => item !== id);
-    gsap.to(`#${id}`, {
-        opacity: 0, scale: 0.92, duration: 0.2,
-        onComplete: () => document.getElementById(id).style.display = 'none'
+    gsap.to(win, {
+        opacity: 0,
+        scale: 0.92,
+        duration: 0.2,
+        onComplete: () => { win.style.display = 'none'; }
     });
 }
 
-// Close the most recently opened window (LIFO)
+// Closes the most recently opened window (called by Clear Desktop dock icon)
 function smartClose() {
     if (windowOrder.length > 0) closeWin(windowOrder.pop());
 }
 
 
 /* ============================================================
-   5. DOCK MAGNIFICATION
-   Icons grow when cursor is nearby — desktop only
-   scale = 1.7x max when cursor is directly on icon
+   3. SMOOTH DOCK MAGNIFICATION (rAF + Lerp)
+   Uses batched DOM reads/writes in requestAnimationFrame for 60fps+ smoothness
    ============================================================ */
-const icons = document.querySelectorAll('.dock-icon');
-const dock  = document.getElementById('dock');
+const dock = document.getElementById('dock');
+const dockIcons = Array.from(document.querySelectorAll('.dock-icon'));
+const projectsFolderEl = document.getElementById('projects-dock-folder');
+const dockScales = dockIcons.map(() => ({ current: 1, target: 1 }));
+let dockMouseX = null;
+let dockRaf = 0;
 
-dock.addEventListener('mousemove', (e) => {
-    if (isMobile()) return;
-    icons.forEach(icon => {
-        const iconCenterX = icon.getBoundingClientRect().left + icon.offsetWidth / 2;
-        const distance    = Math.abs(e.clientX - iconCenterX);
-        const scale       = Math.max(1, 1.7 - distance / 150);
-        icon.style.width  = `${48 * scale}px`;
-        icon.style.height = `${48 * scale}px`;
-    });
-});
+function applyDockIconSize(icon, scale) {
+    const base = isMobile() ? 36 : 48;
+    const size = base * scale;
+    icon.style.width  = `${size.toFixed(2)}px`;
+    icon.style.height = `${size.toFixed(2)}px`;
 
-dock.addEventListener('mouseleave', () => {
-    const size = isMobile() ? '36px' : '48px';
-    icons.forEach(icon => { icon.style.width = size; icon.style.height = size; });
-});
-
-
-/* ============================================================
-   6. LIVE CLOCK
-   Updates every second — mobile shows time only to save space
-   ============================================================ */
-function updateClock() {
-    const now     = new Date();
-    const dateStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
-    const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-    const clockEl = document.getElementById('live-clock');
-    if (clockEl) clockEl.textContent = isMobile() ? timeStr : `${dateStr}  ${timeStr}`;
+    // Sync the 3D Projects folder scale directly with its dock slot size
+    if (icon === projectsFolderEl) {
+        const scaleWrap  = icon.firstElementChild;
+        const folderRoot = scaleWrap?.firstElementChild;
+        if (scaleWrap && folderRoot) {
+            const baseW = folderRoot.offsetWidth || 291.2;
+            scaleWrap.style.setProperty('--dock-folder-scale', (size / baseW).toFixed(4));
+        }
+    }
 }
-setInterval(updateClock, 1000);
-updateClock();
+
+function tickDock() {
+    dockRaf = 0;
+    let busy = false;
+
+    if (!isMobile() && dockMouseX !== null) {
+        // Batch all layout reads before any writes to avoid layout thrashing
+        const centers = dockIcons.map(icon => {
+            const rect = icon.getBoundingClientRect();
+            return rect.left + rect.width / 2;
+        });
+        dockIcons.forEach((_, i) => {
+            const distance = Math.abs(dockMouseX - centers[i]);
+            dockScales[i].target = Math.max(1, 1.65 - distance / 145);
+        });
+    } else {
+        dockScales.forEach(s => { s.target = 1; });
+    }
+
+    dockIcons.forEach((icon, i) => {
+        const s = dockScales[i];
+        const diff = s.target - s.current;
+        if (Math.abs(diff) > 0.002) {
+            s.current += diff * 0.22;
+            busy = true;
+        } else {
+            s.current = s.target;
+        }
+        applyDockIconSize(icon, s.current);
+    });
+
+    if (busy) dockRaf = requestAnimationFrame(tickDock);
+}
+
+function wakeDock() {
+    if (!dockRaf) dockRaf = requestAnimationFrame(tickDock);
+}
+
+if (dock) {
+    dock.addEventListener('mousemove', e => {
+        if (isMobile()) return;
+        dockMouseX = e.clientX;
+        wakeDock();
+    });
+
+    dock.addEventListener('mouseleave', () => {
+        dockMouseX = null;
+        wakeDock();
+    });
+}
 
 
 /* ============================================================
-   7. THEME TOGGLE
-   - Toggles .light-mode on <body>
-   - Changes emoji: 🌙 (dark) ↔ ☀️ (light)
-   - Changes wallpaper: wallpaper-dark.png ↔ wallpaper-light.png
+   4. THEME TOGGLE (Dark ↔ Light)
    ============================================================ */
-document.getElementById('theme-toggle').onclick = () => {
-    const isLight = document.body.classList.toggle('light-mode');
-
-    // Update icon
-    document.getElementById('theme-toggle').textContent = isLight ? '☀️' : '🌙';
-
-    // Update wallpaper
-    document.body.style.backgroundImage = isLight
-        ? "url('wallpaper-light.jpg')"
-        : "url('wallpaper-dark.jpg')";
-};
+const themeToggleBtn = document.getElementById('theme-toggle');
+if (themeToggleBtn) {
+    themeToggleBtn.onclick = () => {
+        const isLight = document.body.classList.toggle('light-mode');
+        themeToggleBtn.textContent = isLight ? '☀️' : '🌙';
+        document.body.style.backgroundImage = isLight
+            ? "url('wallpaper-light.jpg')"
+            : "url('wallpaper-dark.jpg')";
+    };
+}
 
 
 /* ============================================================
-   8. DRAGGABLE WINDOWS
-   Desktop only — mobile uses fixed CSS positioning
-   Drag trigger = header bar (.handle) only
+   5. DRAGGABLE WINDOWS & ABOUT PAPER CLOSE
    ============================================================ */
 document.querySelectorAll('.window').forEach(win => {
     const handle = win.querySelector('.handle');
     if (!isMobile() && handle) {
-        Draggable.create(win, {
-            trigger: handle,
-            bounds: "body"
-        });
+        Draggable.create(win, { trigger: handle, bounds: 'body' });
     }
-    // Clicking any window brings it to front
+    // Clicking any window brings it to the front
     win.onmousedown = () => { win.style.zIndex = ++topZ; };
 });
 
-// Close paper-only About Me when clicking empty area outside the paper
+// Close the About Me paper window when clicking outside the paper sheet
 const aboutWinEl = document.getElementById('win-about');
 if (aboutWinEl) {
-    aboutWinEl.addEventListener('click', (e) => {
-        if (e.target === aboutWinEl || e.target.id === 'about-paper-stage' || e.target.classList.contains('paper-crumple')) {
+    aboutWinEl.addEventListener('click', e => {
+        if (
+            e.target === aboutWinEl ||
+            e.target.id === 'about-paper-stage' ||
+            e.target.classList.contains('paper-crumple')
+        ) {
             closeWin('win-about');
         }
     });
@@ -201,8 +196,11 @@ if (aboutWinEl) {
 
 
 /* ============================================================
-   9. EMAIL FIX
-   Set email via JS to prevent Cloudflare from scrambling it
+   6. EMAIL LINK SETUP
+   Built via JS to prevent automated email scrapers / Cloudflare scrambling
    ============================================================ */
-document.getElementById('email-link').href = 'mailto:' + 'ac.ayush2007' + '@' + 'gmail.com';
-document.getElementById('email-text').textContent = 'ac.ayush2007' + '@' + 'gmail.com';
+const email = 'ac.ayush2007' + '@' + 'gmail.com';
+const emailLink = document.getElementById('email-link');
+const emailText = document.getElementById('email-text');
+if (emailLink) emailLink.href = `mailto:${email}`;
+if (emailText) emailText.textContent = email;

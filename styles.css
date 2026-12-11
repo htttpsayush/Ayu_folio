@@ -2,33 +2,25 @@
    styles.css — Ayush OS Portfolio
    
    INDEX:
-   1.  Fonts
-   2.  CSS Variables (Dark / Light Theme)
-   3.  Global Reset
-   4.  Typography
-   5.  Taskbar
-   6.  Windows
-   7.  Terminal / Skills Window
-   8.  Contact Cards
-   9.  Buttons
-   10. Folder / Projects Grid
-   11. Dock
+   1.  CSS Variables (Dark / Light Theme)
+   2.  Global Reset & Cursor
+   3.  Typography Highlights
+   4.  Taskbar
+   5.  Windows
+   6.  Terminal / Skills Window
+   7.  Contact Cards
+   8.  Buttons
+   9.  Dock
+   10. Lanyard 3D ID Card Stage
+   11. Tech Text Hero
    12. Mobile Responsive (max-width: 768px)
    13. Very Small Screens (max-width: 400px)
+   14. Paper Crumple (About Me 3D Sheet)
    ============================================================ */
 
 
 /* ============================================================
-   1. FONTS
-   ============================================================ */
-@font-face {
-    font-family: 'MochiBoom';
-    src: url('Mochi Boom DEMO.ttf') format('truetype');
-}
-
-
-/* ============================================================
-   2. CSS VARIABLES
+   1. CSS VARIABLES
    Dark mode is default. Light mode toggled via JS on <body>
    ============================================================ */
 :root {
@@ -52,7 +44,7 @@
 * { cursor: default !important; }
 
 /* Pointer cursor on interactive elements */
-a, button, .dot, .menu-item, .folder-item, .dock-icon, .download-btn {
+a, button, .dot, .menu-item, .dock-icon, .download-btn {
     cursor: pointer !important;
 }
 
@@ -69,22 +61,10 @@ body {
 
 
 /* ============================================================
-   4. TYPOGRAPHY
+   3. TYPOGRAPHY HIGHLIGHTS
    ============================================================ */
-.mochi-font {
-    font-family: 'MochiBoom', sans-serif;
-    text-transform: uppercase;
-}
 .highlight-green { color: #34d399; }
 .highlight-blue  { color: #60a5fa; }
-
-/* Each hero character — split by JS for magnetic animation */
-.char {
-    display: inline-block;
-    will-change: transform;
-    pointer-events: none;
-    color: inherit;
-}
 
 
 /* ============================================================
@@ -214,31 +194,7 @@ body {
 
 
 /* ============================================================
-   10. FOLDER / PROJECTS GRID
-   ============================================================ */
-.folder-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    padding: 40px;
-}
-.folder-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s;
-    padding: 15px;
-    border-radius: 10px;
-}
-.folder-item:hover {
-    background: rgba(255, 255, 255, 0.1);
-    transform: scale(1.05);
-}
-
-
-/* ============================================================
-   11. DOCK
+   9. DOCK
    ============================================================ */
 .glass-dock {
     background: rgba(255, 255, 255, 0.1);
@@ -263,7 +219,7 @@ body {
     height: 48px;
     object-fit: contain;
     transform-origin: bottom;
-    transition: width 0.1s, height 0.1s;
+    will-change: width, height;
 }
 .dock-label {
     position: absolute;
@@ -354,8 +310,6 @@ body {
     #hero-trigger { margin-top: 44vh; }
     .tech-subtext-wrap { height: 36px; }
     .tech-text-wrap { height: 130px; }
-    #sub-text { font-size: 10px !important; letter-spacing: 0.1em; }
-    #hero-title { font-size: 2.8rem !important; }
 
     /* Windows — full screen on mobile */
     .window {
@@ -367,15 +321,6 @@ body {
         border-radius: 14px;
         overflow-y: auto;
     }
-
-    /* Folder grid — 2 columns */
-    .folder-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        padding: 20px;
-    }
-    .folder-item img { width: 44px !important; }
-    .folder-item { padding: 10px; }
 
     /* Terminal */
     .terminal-body { padding: 15px; font-size: 11px; }
@@ -394,8 +339,6 @@ body {
    13. VERY SMALL SCREENS — max-width: 400px
    ============================================================ */
 @media (max-width: 400px) {
-    #hero-title  { font-size: 2rem !important; }
-    #sub-text    { font-size: 9px !important; }
     .dock-icon   { width: 30px !important; height: 30px !important; }
     .glass-dock  { gap: 5px; padding: 6px 8px; height: 50px; }
     .window      { height: 82vh !important; width: 96vw !important; }

@@ -1263,7 +1263,7 @@ if (root) {
     finish: 'glossy',
     cornerRadius: 0.3,
     size: 0.32,
-    anchor: window.innerWidth <= 768 ? 'center' : 'left',
+    anchor: 'left',
     strapLength: 0.5,
     strapColor: '#111111',
     strapWidth: 0.65,
