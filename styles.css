@@ -311,6 +311,9 @@ body {
     touch-action: pan-y;
     user-select: none;
 }
+#hero-trigger {
+    color: #ffffff;
+}
 .tech-subtext-wrap {
     width: 100%;
     max-width: 720px;
