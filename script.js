@@ -88,7 +88,14 @@ function openWin(id) {
             top:  (window.innerHeight - win.offsetHeight) / 2
         });
     }
-    gsap.to(win, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.2)" });
+    gsap.to(win, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.35,
+        ease: "back.out(1.2)",
+        onComplete: () => window.dispatchEvent(new CustomEvent(`${id}-open`))
+    });
+    window.dispatchEvent(new CustomEvent(`${id}-open`));
 }
 
 // Close a window with fade + shrink animation
@@ -171,15 +178,26 @@ document.getElementById('theme-toggle').onclick = () => {
    Drag trigger = header bar (.handle) only
    ============================================================ */
 document.querySelectorAll('.window').forEach(win => {
-    if (!isMobile()) {
+    const handle = win.querySelector('.handle');
+    if (!isMobile() && handle) {
         Draggable.create(win, {
-            trigger: win.querySelector('.handle'),
+            trigger: handle,
             bounds: "body"
         });
     }
     // Clicking any window brings it to front
     win.onmousedown = () => { win.style.zIndex = ++topZ; };
 });
+
+// Close paper-only About Me when clicking empty area outside the paper
+const aboutWinEl = document.getElementById('win-about');
+if (aboutWinEl) {
+    aboutWinEl.addEventListener('click', (e) => {
+        if (e.target === aboutWinEl || e.target.id === 'about-paper-stage' || e.target.classList.contains('paper-crumple')) {
+            closeWin('win-about');
+        }
+    });
+}
 
 
 /* ============================================================

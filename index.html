@@ -13,6 +13,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts for stylish paper typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom Styles -->
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -57,42 +61,9 @@
     <!-- ========================================================
          3. WINDOW: About Me
          ======================================================== -->
-    <div id="win-about" class="window">
-        <div class="window-header handle">
-            <div class="dot bg-red-500" onclick="closeWin('win-about')"></div>
-            <div class="flex-1 text-center text-xs font-bold text-gray-400">about-me.md</div>
-        </div>
-        <div class="p-8 overflow-y-auto h-[calc(100%-38px)]">
-            <h2 class="text-xl font-bold mb-6 highlight-blue">Meet the Developer Behind the Code</h2>
-            <div class="space-y-4 opacity-90 text-sm md:text-base leading-relaxed">
-                <p>
-                    📌 <span class="highlight-green font-bold text-lg">About Me</span><br><br>
-                    Hey there! 👋 I'm <span class="highlight-green font-bold">Ayush</span> —
-                    An engineering student exploring the world of AI/ML 🤖
-                    and Open Source 💻 with strong curiosity and execution focus.
-                </p>
-
-                <p>
-                    💡 I focus on building practical solutions, strengthening core fundamentals,
-                    and understanding how intelligent systems solve real-world problems 🚀.
-                </p>
-
-                <p>
-                    🌱 Committed to continuous learning, I actively explore new technologies,
-                    refine problem-solving ability, and contribute to meaningful open-source initiatives.
-                </p>
-
-                <p>
-                    🏆 Beyond tech, I’m a sports enthusiast 🏃‍♂️ who believes peak performance
-                    comes from balancing mind and body.
-                </p>
-
-                <p>
-                    🌐 Open to collaborations in AI/ML and Open Source —
-                    let’s build something impactful.
-                </p>
-            </div>
-        </div>
+    <div id="win-about" class="window about-paper-only">
+        <button type="button" class="about-paper-close" onclick="closeWin('win-about')" aria-label="Close About Me paper">✕</button>
+        <div id="about-paper-stage" class="about-paper-stage"></div>
     </div>
 
 
@@ -319,6 +290,7 @@
     <script src="script.js"></script>
     <script type="module" src="lanyard.js"></script>
     <script type="module" src="tech-text.js"></script>
+    <script type="module" src="about-paper.js"></script>
 
 </body>
 </html>
